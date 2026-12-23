@@ -649,7 +649,8 @@ def api_download_file(app_name, directory, filename):
         target = builtin_tools._resolve(platform.handle(app_name).folder, directory, filename)
     except FdeError as e:
         return jsonify({"status": "error", "message": str(e)}), 404
-    return send_file(str(target), as_attachment=True, download_name=target.name)
+    inline = str(request.args.get("inline", "")).lower() in ("1", "true", "yes")
+    return send_file(str(target), as_attachment=not inline, download_name=target.name)
 
 
 @app.route("/api/apps/<path:app_name>/files/<directory>/<path:filename>", methods=["DELETE"])

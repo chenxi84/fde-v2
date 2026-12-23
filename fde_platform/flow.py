@@ -423,6 +423,11 @@ def _node_tools(platform, user, role: str, node_id: str = "",
     if role in agent_roles.ROLE_APPS:
         allowed = agent_roles.allowed_tools_for_role(role, defs)
         defs = [t for t in defs if t["function"]["name"] in allowed]
+    # 与 agent_service._toolkit 同口径：摘掉 _agent_tools.py 声明「不给 Agent 调」的服务
+    # （内部回填/受控写入入口）。否则 flow agent 节点会绕过 HIDDEN_FROM_AGENT。
+    defs = [t for t in defs
+            if not agent_roles.is_hidden_from_agent(
+                t["_meta"].get("app", ""), t["_meta"].get("service", ""))]
 
     # 按应用**批量**算可用集：口径与 `_node_tool_usable` 同一份（agent_surface），
     # 但一次查询/一次注册表扫描覆盖整个应用，而不是逐服务各来一遍。
